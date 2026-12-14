@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: portfolio-github-activity
@@ -17,26 +17,41 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out main
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: main
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
 
       - name: Refresh public contribution data
         run: node scripts/update-github-activity.mjs
 
-      - name: Commit changed activity data
+      - name: Check for changed activity data
+        id: changes
         run: |
           if git diff --quiet -- src/data/githubActivity.json; then
             echo "Contribution data is already current."
-            exit 0
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "expected_sha=$(git rev-parse HEAD:src/data/githubActivity.json)" >> "$GITHUB_OUTPUT"
           fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add src/data/githubActivity.json
-          git commit -m "chore: refresh portfolio GitHub activity"
-          git push origin main
+
+      - name: Create activity-only app token
+        if: steps.changes.outputs.changed == 'true'
+        id: activity-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ vars.PORTFOLIO_ACTIVITY_APP_ID }}
+          private-key: ${{ secrets.PORTFOLIO_ACTIVITY_APP_PRIVATE_KEY }}
+          permission-single-file: write
+
+      - name: Publish activity
+        if: steps.changes.outputs.changed == 'true'
+        env:
+          GITHUB_TOKEN: ${{ steps.activity-token.outputs.token }}
+          EXPECTED_ACTIVITY_SHA: ${{ steps.changes.outputs.expected_sha }}
+        run: node scripts/publish-github-activity.mjs
