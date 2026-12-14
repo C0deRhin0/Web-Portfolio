@@ -28,6 +28,9 @@
   "author": "Wilfredo Paulo \"C0DERHIN0\" Perez III",
   "license": "ISC",
   "type": "commonjs",
+  "engines": {
+    "node": ">=22"
+  },
   "bugs": {
     "url": "https://github.com/C0deRhin0/Web-Portfolio/issues"
   },
