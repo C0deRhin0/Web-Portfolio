@@ -26,6 +26,8 @@ V["Visitor"]:::source --> M{"Choose a view"}:::review
 
 For content edits, start with [terminal configuration](TERMINAL_CONFIGURATION.md). For layout changes, inspect `src/components/PortfolioDossier.tsx` and `src/styles/globals.css`.
 
+For branch protection, the activity updater, and a reusable security checklist, see [GitHub repository security baseline](docs/github-security-baseline.md).
+
 ## 🚀 Features
 
 - **Immersive Boot Sequence**: Authentic Linux-style kernel loading animation.
